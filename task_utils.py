@@ -1,47 +1,31 @@
-from task_manager.validation import validate_task_title, validate_task_description, validate_due_date
-
-tasks = []
-
-def add_task(title, description, due_date):
-    if not validate_task_title(title):
-        return
-    if not validate_task_description(description):
-        return
-    if not validate_due_date(due_date):
-        return
+def add_task(tasks, title, description, due_date):
     task = {
-        "title": title,
-        "description": description,
-        "due_date": due_date,
-        "completed": False
+        'title': title,
+        'description': description,
+        'due_date': due_date,
+        'completed': False
     }
     tasks.append(task)
-    print(f"Task '{title}' added successfully.")
+    return task
 
-def mark_task_as_complete(index, tasks=tasks):
+def mark_task_complete(tasks, index):
     if 0 <= index < len(tasks):
-        tasks[index]["completed"] = True
-        print(f"Task '{tasks[index]['title']}' marked as complete.")
-    else:
-        print("Error: Invalid task index.")
+        tasks[index]['completed'] = True
+        return True
+    return False
 
-def view_pending_tasks(tasks=tasks):
-    pending_tasks = [task for task in tasks if not task["completed"]]
-    if not pending_tasks:
+def view_pending_tasks(tasks):
+    pending = [task for task in tasks if not task['completed']]
+    if len(pending) == 0:
         print("No pending tasks.")
     else:
         print("Pending Tasks:")
-        for index, task in enumerate(tasks):
-            if not task["completed"]:
-                print(f"{index}. {task['title']}: {task['description']} (Due: {task['due_date']})")
-    return pending_tasks
+        for i, task in enumerate(pending, start=1):
+            print(f"{i}. {task['title']}: {task['description']} (Due: {task['due_date']})")
+    return pending
 
-def calculate_progress(tasks=tasks):
-    total_tasks = len(tasks)
-    if total_tasks == 0:
-        print("No tasks available.")
-        return 0
-    completed_tasks = sum(1 for task in tasks if task["completed"])
-    progress = (completed_tasks / total_tasks) * 100
-    print(f"Progress: {completed_tasks}/{total_tasks} tasks completed ({progress:.2f}%)")
-    return progress
+def calculate_progress(tasks):
+    if len(tasks) == 0:
+        return 0.0
+    completed = sum(1 for task in tasks if task['completed'])
+    return (completed / len(tasks)) * 100
